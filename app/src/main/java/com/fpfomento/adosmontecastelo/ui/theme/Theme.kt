@@ -18,7 +18,10 @@ private val DarkColorScheme = darkColorScheme(
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
+    primary = Rojo40,
+    primaryContainer = RojoClaro,
+    onPrimaryContainer = Rojo40,
+    background = Fondo,
     secondary = PurpleGrey40,
     tertiary = Pink40
 
@@ -37,7 +40,7 @@ private val LightColorScheme = lightColorScheme(
 fun ADOSMontecasteloTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
+    dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val colorScheme = when {

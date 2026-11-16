@@ -1,26 +1,20 @@
 package com.fpfomento.adosmontecastelo
 
 import android.os.Bundle
-import android.util.Log
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import com.fpfomento.adosmontecastelo.ui.login.LoginScreen
+import com.fpfomento.adosmontecastelo.ui.registro.RegistroScreen
 import com.fpfomento.adosmontecastelo.ui.theme.ADOSMontecasteloTheme
+
+private enum class Pantalla { Login, Registro }
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -28,54 +22,27 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             ADOSMontecasteloTheme {
+                // Navegación mínima sin librerías: una variable con la pantalla actual.
+                var pantalla by rememberSaveable { mutableStateOf(Pantalla.Login) }
 
+                BackHandler(enabled = pantalla == Pantalla.Registro) {
+                    pantalla = Pantalla.Login
+                }
 
+                Scaffold { _ ->
+                    when (pantalla) {
+                        Pantalla.Login -> LoginScreen(
+                            onEntrar = { _, _ -> /* TODO: validar y abrir la pantalla principal */ },
+                            onCrearCuenta = { pantalla = Pantalla.Registro },
+                        )
+
+                        Pantalla.Registro -> RegistroScreen(
+                            onCrearCuenta = { _, _, _, _, _ -> /* TODO: guardar la cuenta */ },
+                            onVolver = { pantalla = Pantalla.Login },
+                        )
+                    }
+                }
             }
         }
-    }
-}
-
-@Preview
-@Composable
-fun Column() {
-    ADOSMontecasteloTheme {
-        Box(modifier = Modifier.height(500.dp)) {
-            Column(modifier = Modifier.fillMaxSize()) {
-                Box(
-                    Modifier
-                        .size(40.dp, 80.dp)
-                        .background(Color.Magenta)
-                )
-                Box(
-                    Modifier
-                        .width(40.dp)
-                        .weight(1f)
-                        .background(Color.Yellow)
-                )
-                Box(
-                    Modifier
-                        .size(40.dp, 80.dp)
-                        .weight(1f, fill = false)
-                        .background(Color.Green)
-                )
-            }
-        }
-    }
-}
-
-
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
-
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    ADOSMontecasteloTheme {
-        Greeting("Android")
     }
 }
