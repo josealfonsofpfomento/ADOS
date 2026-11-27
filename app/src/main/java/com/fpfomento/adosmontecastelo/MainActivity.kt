@@ -11,10 +11,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import com.fpfomento.adosmontecastelo.ui.login.LoginScreen
+import com.fpfomento.adosmontecastelo.ui.principal.PrincipalScreen
 import com.fpfomento.adosmontecastelo.ui.registro.RegistroScreen
 import com.fpfomento.adosmontecastelo.ui.theme.ADOSMontecasteloTheme
 
-private enum class Pantalla { Login, Registro }
+private enum class Pantalla { Login, Registro, Principal }
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -32,12 +33,14 @@ class MainActivity : ComponentActivity() {
                 Scaffold { _ ->
                     when (pantalla) {
                         Pantalla.Login -> LoginScreen(
-                            onEntrar = { _, _ -> /* TODO: validar y abrir la pantalla principal */ },
+                            onEntrar = { _, _ -> pantalla = Pantalla.Principal },
                             onCrearCuenta = { pantalla = Pantalla.Registro },
                         )
 
+                        Pantalla.Principal -> PrincipalScreen()
+
                         Pantalla.Registro -> RegistroScreen(
-                            onCrearCuenta = { _, _, _, _, _ -> /* TODO: guardar la cuenta */ },
+                            onCrearCuenta = { _, _, _, _, _ -> pantalla = Pantalla.Principal },
                             onVolver = { pantalla = Pantalla.Login },
                         )
                     }

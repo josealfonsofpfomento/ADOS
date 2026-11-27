@@ -66,3 +66,16 @@ Datos de mapas © colaboradores de OpenStreetMap.
 ## 7. Boceto de la pantalla principal
 
 ![Boceto de la pantalla principal](docs/boceto.png)
+
+## 8. Estado de desarrollo
+
+**T02 · Desarrollo inicial (`v2.0`)**: proyecto con `minSdk = 34` y paquete `com.fpfomento.adosmontecastelo`,
+interfaz con Jetpack Compose y Material 3:
+
+- Pantallas de inicio de sesión y registro.
+- Pantalla principal **Próximos desplazamientos**: `Scaffold` con `TopAppBar`, texto que describe la
+  funcionalidad, imagen (gota de sangre) y `LazyColumn` con desplazamientos de prueba que siguen el modelo de
+  datos de la sección 5 (`Desplazamiento` con fecha, área, concello, lugar, horarios y estado provisional).
+- Navegación mínima sin librerías: Login → Principal, Registro → Principal.
+
+Los datos de la lista son de prueba; se sustituirán por la API `ados-desplazamientos` en tareas posteriores.
