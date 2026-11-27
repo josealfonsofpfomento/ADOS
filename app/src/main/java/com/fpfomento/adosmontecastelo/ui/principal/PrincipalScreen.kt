@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -36,6 +37,8 @@ import com.fpfomento.adosmontecastelo.ui.theme.ADOSMontecasteloTheme
 fun PrincipalScreen(
     modifier: Modifier = Modifier,
     desplazamientos: List<Desplazamiento> = desplazamientosDePrueba,
+    contador: Int = 0,
+    onIncrementar: () -> Unit = {},
 ) {
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -55,6 +58,7 @@ fun PrincipalScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item { Cabecera() }
+            item { ContadorAvisos(contador, onIncrementar) }
             items(desplazamientos, key = { it.id }) { DesplazamientoCard(it) }
         }
     }
@@ -75,6 +79,12 @@ private fun Cabecera() {
             style = MaterialTheme.typography.bodyLarge,
         )
     }
+}
+
+/** Contador de ejemplo para probar la conservación del estado al rotar (T3). */
+@Composable
+private fun ContadorAvisos(contador: Int, onIncrementar: () -> Unit) {
+    Button(onClick = onIncrementar) { Text("Contador de prueba: $contador") }
 }
 
 @Composable

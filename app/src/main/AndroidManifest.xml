@@ -2,7 +2,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- T3 parte 4: permiso de Internet (se usará para consumir la API en la T5). -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
     <application
+        android:name=".AdosApplication"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -15,6 +19,7 @@
             android:name=".MainActivity"
             android:exported="true"
             android:label="@string/app_name"
+            android:screenOrientation="portrait"
             android:theme="@style/Theme.ADOSMontecastelo"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>

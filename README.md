@@ -79,3 +79,20 @@ interfaz con Jetpack Compose y Material 3:
 - Navegación mínima sin librerías: Login → Principal, Registro → Principal.
 
 Los datos de la lista son de prueba; se sustituirán por la API `ados-desplazamientos` en tareas posteriores.
+
+**T03 · Estructura de la aplicación (`v3.0`)**
+
+- **Ciclo de vida** (`MainActivity`): logs con el TAG `ADOS_MAIN` en `onCreate`, `onStart`, `onResume`,
+  `onPause`, `onStop`, `onRestart`, `onDestroy` y `onLowMemory`. Un contador de prueba (pantalla principal)
+  se guarda en `onSaveInstanceState()` y se restaura en `onCreate()` con `savedInstanceState`.
+- **Application** (`AdosApplication`): declarada en el Manifest, con logs (`ADOS_APP`) en `onCreate`,
+  `onLowMemory` y `onConfigurationChanged`.
+- **Room**: dependencias `room-runtime`, `room-ktx` y `room-compiler` (con KSP) en el catálogo de versiones.
+  Extra: entidad `Donacion`, `DonacionDao` y `AdosDatabase` en `data/DonacionRoom.kt`.
+- **Manifest**: nombre de la app «ADOS Donantes», permiso `INTERNET`, `MainActivity` fijada en vertical
+  (`screenOrientation="portrait"`) e icono propio (gota de sangre sobre fondo rojo).
+
+> Nota: con la orientación fija en vertical la pantalla no rota, así que el log de `onDestroy` con
+> `rotación=true` solo aparece si se fuerza un cambio de configuración (por ejemplo, tema oscuro o idioma).
+
+Made by IA: el código nuevo de esta tarea se ha generado con IA (Claude Code) y lo ha revisado el autor.
