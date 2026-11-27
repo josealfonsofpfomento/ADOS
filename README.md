@@ -96,3 +96,17 @@ Los datos de la lista son de prueba; se sustituirán por la API `ados-desplazami
 > `rotación=true` solo aparece si se fuerza un cambio de configuración (por ejemplo, tema oscuro o idioma).
 
 Made by IA: el código nuevo de esta tarea se ha generado con IA (Claude Code) y lo ha revisado el autor.
+
+**T04 · ViewModel y Coroutines (`v4.0`)**
+
+- **ViewModels y estado**
+  - `LoginViewModel`: `LoginUiState` (usuario y contraseña) como `StateFlow`; la pantalla de login ya no guarda estado local.
+  - `DesplazamientosViewModel`: gestiona la pantalla principal (carga, búsqueda, filtro por área, colectores del Cold Flow y eventos).
+  - Los estados se exponen como `StateFlow` inmutable (`MutableStateFlow` privado + `asStateFlow()`), se recogen con `collectAsStateWithLifecycle()` y sobreviven a la rotación.
+- **Estados de UI:** `DesplazamientosUiState` (`sealed interface`) con `Cargando`, `Exito(lista)` y `Error(mensaje)`; la pantalla muestra un indicador, la lista o un mensaje con «Reintentar» según el estado.
+- **Operaciones asíncronas:** `cargar()` lanza una corrutina en `viewModelScope` que simula la red con `delay(1500)`, muestra el indicador de carga y captura errores con `try/catch` (el botón «Simular error» fuerza un fallo).
+- **Cold Flow:** `cuentaAtras()` es un `flow {}` que emite 5 a 0. Cada pulsación de «Lanzar colector» crea un colector nuevo; al lanzar varios con unos segundos de diferencia, cada uno cuenta su propia secuencia desde 5, lo que demuestra que el flow es frío.
+- **Hot Flow:** `MutableSharedFlow<UiEvent>` + `asSharedFlow()`. Los eventos («Desplazamientos actualizados», «Error al actualizar», «Colector N terminado») se muestran como Snackbar con `LaunchedEffect`.
+- **Transformaciones de Flow:** la búsqueda por concello o lugar y el filtro por área usan `combine` (carga + texto + área), `debounce(300)` y `distinctUntilChanged()` sobre el texto, `map` para filtrar la lista y `stateIn` para exponer el resultado como `StateFlow`.
+
+Made by IA: el código de esta tarea se ha generado con IA (Claude Code) y lo ha revisado el autor.

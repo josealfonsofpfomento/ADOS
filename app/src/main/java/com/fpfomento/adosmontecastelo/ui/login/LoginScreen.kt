@@ -19,9 +19,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -29,6 +26,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.fpfomento.adosmontecastelo.ui.theme.ADOSMontecasteloTheme
 
 @Composable
@@ -36,10 +35,11 @@ fun LoginScreen(
     onEntrar: (usuario: String, contrasena: String) -> Unit,
     onCrearCuenta: () -> Unit,
     modifier: Modifier = Modifier,
+    viewModel: LoginViewModel = viewModel(),
 ) {
-    // Estado local de la pantalla. Es lo que moveremos al ViewModel.
-    var usuario by rememberSaveable { mutableStateOf("") }
-    var contrasena by rememberSaveable { mutableStateOf("") }
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val usuario = uiState.usuario
+    val contrasena = uiState.contrasena
 
     Column(
         modifier = modifier
@@ -64,7 +64,7 @@ fun LoginScreen(
 
         OutlinedTextField(
             value = usuario,
-            onValueChange = { usuario = it },
+            onValueChange = viewModel::onUsuarioChange,
             label = { Text("Usuario") },
             singleLine = true,
             modifier = Modifier.fillMaxWidth(),
@@ -72,7 +72,7 @@ fun LoginScreen(
         Spacer(Modifier.height(16.dp))
         OutlinedTextField(
             value = contrasena,
-            onValueChange = { contrasena = it },
+            onValueChange = viewModel::onContrasenaChange,
             label = { Text("Contraseña") },
             singleLine = true,
             visualTransformation = PasswordVisualTransformation(),

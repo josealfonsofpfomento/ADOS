@@ -2,6 +2,7 @@ package com.fpfomento.adosmontecastelo.ui.principal
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -13,35 +14,102 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.fpfomento.adosmontecastelo.R
 import com.fpfomento.adosmontecastelo.ui.theme.ADOSMontecasteloTheme
 
-@OptIn(ExperimentalMaterial3Api::class)
+// Pantalla principal (T2) conectada al ViewModel (T4). Generada con IA (Claude Code) y revisada por el autor.
+
 @Composable
 fun PrincipalScreen(
     modifier: Modifier = Modifier,
-    desplazamientos: List<Desplazamiento> = desplazamientosDePrueba,
     contador: Int = 0,
     onIncrementar: () -> Unit = {},
+    viewModel: DesplazamientosViewModel = viewModel(),
+) {
+    val estado by viewModel.uiState.collectAsStateWithLifecycle()
+    val busqueda by viewModel.busqueda.collectAsStateWithLifecycle()
+    val area by viewModel.area.collectAsStateWithLifecycle()
+    val colectores by viewModel.colectores.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    // Hot Flow: cada evento del SharedFlow se muestra una sola vez como Snackbar.
+    LaunchedEffect(Unit) {
+        viewModel.eventos.collect { evento ->
+            when (evento) {
+                is UiEvent.MostrarSnackbar -> snackbarHostState.showSnackbar(evento.mensaje)
+            }
+        }
+    }
+
+    PrincipalContent(
+        estado = estado,
+        busqueda = busqueda,
+        areaSeleccionada = area,
+        areas = viewModel.areas,
+        colectores = colectores,
+        contador = contador,
+        snackbarHostState = snackbarHostState,
+        onBusquedaChange = viewModel::onBusquedaChange,
+        onAreaChange = viewModel::onAreaChange,
+        onActualizar = { viewModel.cargar() },
+        onSimularError = { viewModel.cargar(fallar = true) },
+        onLanzarColector = viewModel::lanzarColector,
+        onIncrementar = onIncrementar,
+        modifier = modifier,
+    )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun PrincipalContent(
+    estado: DesplazamientosUiState,
+    busqueda: String,
+    areaSeleccionada: String?,
+    areas: List<String>,
+    colectores: Map<Int, Int>,
+    contador: Int,
+    snackbarHostState: SnackbarHostState,
+    onBusquedaChange: (String) -> Unit,
+    onAreaChange: (String?) -> Unit,
+    onActualizar: () -> Unit,
+    onSimularError: () -> Unit,
+    onLanzarColector: () -> Unit,
+    onIncrementar: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     Scaffold(
         modifier = modifier.fillMaxSize(),
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             TopAppBar(
                 title = { Text("Próximos desplazamientos") },
@@ -58,8 +126,58 @@ fun PrincipalScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item { Cabecera() }
-            item { ContadorAvisos(contador, onIncrementar) }
-            items(desplazamientos, key = { it.id }) { DesplazamientoCard(it) }
+            item {
+                OutlinedTextField(
+                    value = busqueda,
+                    onValueChange = onBusquedaChange,
+                    label = { Text("Buscar concello o lugar") },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+            item {
+                Row(
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    areas.forEach { a ->
+                        FilterChip(
+                            selected = a == areaSeleccionada,
+                            onClick = { onAreaChange(a) },
+                            label = { Text(a) },
+                        )
+                    }
+                }
+            }
+            item {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(onClick = onActualizar) { Text("Actualizar") }
+                    OutlinedButton(onClick = onSimularError) { Text("Simular error") }
+                }
+            }
+            when (estado) {
+                DesplazamientosUiState.Cargando -> item {
+                    Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator()
+                    }
+                }
+
+                is DesplazamientosUiState.Error -> item {
+                    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(estado.mensaje, color = MaterialTheme.colorScheme.error)
+                        OutlinedButton(onClick = onActualizar) { Text("Reintentar") }
+                    }
+                }
+
+                is DesplazamientosUiState.Exito ->
+                    if (estado.desplazamientos.isEmpty()) {
+                        item { Text("Ningún desplazamiento coincide con la búsqueda.") }
+                    } else {
+                        items(estado.desplazamientos, key = { it.id }) { DesplazamientoCard(it) }
+                    }
+            }
+            item { DemoColdFlow(colectores, onLanzarColector) }
+            item { Button(onClick = onIncrementar) { Text("Contador de prueba (T3): $contador") } }
         }
     }
 }
@@ -81,10 +199,24 @@ private fun Cabecera() {
     }
 }
 
-/** Contador de ejemplo para probar la conservación del estado al rotar (T3). */
+/** Cold Flow: cada pulsación crea un colector nuevo con su propia cuenta atrás independiente. */
 @Composable
-private fun ContadorAvisos(contador: Int, onIncrementar: () -> Unit) {
-    Button(onClick = onIncrementar) { Text("Contador de prueba: $contador") }
+private fun DemoColdFlow(colectores: Map<Int, Int>, onLanzar: () -> Unit) {
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Cold Flow: aviso de próxima unidad", fontWeight = FontWeight.Bold)
+            Text(
+                "Cada colector recibe su propia secuencia 5 a 0. Pulsa varias veces con " +
+                    "unos segundos de diferencia.",
+                style = MaterialTheme.typography.bodySmall,
+            )
+            OutlinedButton(onClick = onLanzar) { Text("Lanzar colector") }
+            colectores.forEach { (id, segundo) ->
+                Text("Colector $id: $segundo")
+                if (segundo > 0) LinearProgressIndicator(Modifier.fillMaxWidth())
+            }
+        }
+    }
 }
 
 @Composable
@@ -115,6 +247,22 @@ private fun DesplazamientoCard(d: Desplazamiento) {
 
 @Preview(showBackground = true)
 @Composable
-private fun PrincipalScreenPreview() {
-    ADOSMontecasteloTheme { PrincipalScreen() }
+private fun PrincipalPreview() {
+    ADOSMontecasteloTheme {
+        PrincipalContent(
+            estado = DesplazamientosUiState.Exito(desplazamientosDePrueba),
+            busqueda = "",
+            areaSeleccionada = null,
+            areas = desplazamientosDePrueba.map { it.area }.distinct(),
+            colectores = emptyMap(),
+            contador = 0,
+            snackbarHostState = remember { SnackbarHostState() },
+            onBusquedaChange = {},
+            onAreaChange = {},
+            onActualizar = {},
+            onSimularError = {},
+            onLanzarColector = {},
+            onIncrementar = {},
+        )
+    }
 }
